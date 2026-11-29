@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>小酒的 MD Reader</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/lib/marked.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+<style>
+  :root {
+    --bg: #f5f6f7;
+    --card: #ffffff;
+    --card-border: #eceef0;
+    --text: #1f2430;
+    --heading: #111827;
+    --muted: #6b7280;
+    --accent: #0d9488;
+    --accent-strong: #0f766e;
+    --accent-soft: #e6f7f4;
+    --accent-border: #c9efe8;
+    --border: #e5e7eb;
+    --code-bg: #f1f5f9;
+    --pre-bg: #f8fafc;
+    --pre-border: #e6eaee;
+    --editor-bg: #fbfbfc;
+    --toolbar-bg: rgba(255, 255, 255, 0.92);
+    --table-head-bg: #f0fdfa;
+    --table-stripe: #fafafa;
+    --quote-bg: #fafafa;
+    --mark-bg: #fef08a;
+    --menu-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, "Courier New", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+            "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f1117;
+    --card: #181b24;
+    --card-border: #262a36;
+    --text: #e2e8f0;
+    --heading: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #14b8a6;
+    --accent-strong: #2dd4bf;
+    --accent-soft: rgba(20, 184, 166, 0.14);
+    --accent-border: rgba(45, 212, 191, 0.3);
+    --border: #2d3343;
+    --code-bg: #232836;
+    --pre-bg: #12151d;
+    --pre-border: #262a36;
+    --editor-bg: #13161f;
+    --toolbar-bg: rgba(24, 27, 36, 0.92);
+    --table-head-bg: rgba(20, 184, 166, 0.12);
+    --table-stripe: rgba(255, 255, 255, 0.02);
+    --quote-bg: rgba(255, 255, 255, 0.03);
+    --mark-bg: rgba(250, 204, 21, 0.28);
+    --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Three optional pastel palettes. The original light palette above remains unchanged. */
+  [data-theme="paper"] {
+    --bg: #ede7de;
+    --card: #fffdf8;
+    --card-border: #eadfd2;
+    --text: #40352e;
+    --heading: #30251f;
+    --muted: #968477;
+    --accent: #ad7258;
+    --accent-strong: #925c46;
+    --accent-soft: #f5e8de;
+    --accent-border: #e8d0c1;
+    --border: #e7dbcf;
+    --code-bg: #f4eee7;
+    --pre-bg: #faf7f1;
+    --pre-border: #e9dfd4;
+    --editor-bg: #fffaf3;
+    --toolbar-bg: rgba(255, 253, 248, 0.92);
+    --table-head-bg: #f5ede4;
+    --table-stripe: #fcf9f4;
+    --quote-bg: #f8f3ec;
+    --mark-bg: #f9e7a8;
+    --menu-shadow: 0 10px 30px rgba(75, 52, 37, 0.13);
+  }
+
+  [data-theme="lavender"] {
+    --bg: #ebebf1;
+    --card: #fdfdff;
+    --card-border: #dfe1ec;
+    --text: #34364a;
+    --heading: #262a3e;
+    --muted: #85889f;
+    --accent: #7180b4;
+    --accent-strong: #596a9f;
+    --accent-soft: #e9ebf7;
+    --accent-border: #d3d8ed;
+    --border: #dfe2ed;
+    --code-bg: #f0f1f7;
+    --pre-bg: #f8f9fc;
+    --pre-border: #e4e6ef;
+    --editor-bg: #fafaff;
+    --toolbar-bg: rgba(253, 253, 255, 0.92);
+    --table-head-bg: #eef0fa;
+    --table-stripe: #f7f8fc;
+    --quote-bg: #f5f6fb;
+    --mark-bg: #f7e9a8;
+    --menu-shadow: 0 10px 30px rgba(46, 49, 78, 0.13);
+  }
+
+  [data-theme="rose"] {
+    --bg: #f1e7e4;
+    --card: #fffcfa;
+    --card-border: #efdcd6;
+    --text: #493832;
+    --heading: #382721;
+    --muted: #a08379;
+    --accent: #c66a5a;
+    --accent-strong: #a94e42;
+    --accent-soft: #fbe9e4;
+    --accent-border: #efcfc7;
+    --border: #ecd9d3;
+    --code-bg: #f7efed;
+    --pre-bg: #fff8f5;
+    --pre-border: #efdfda;
+    --editor-bg: #fff9f6;
+    --toolbar-bg: rgba(255, 252, 250, 0.92);
+    --table-head-bg: #f9eeeb;
+    --table-stripe: #fdf8f6;
+    --quote-bg: #faf1ee;
+    --mark-bg: #f9e4a9;
+    --menu-shadow: 0 10px 30px rgba(92, 49, 40, 0.13);
+  }
+
+  .theme-menu-label {
+    padding: 7px 12px 5px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .theme-option { gap: 10px; }
+  .theme-swatch {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    border-radius: 50%;
+    border: 1px solid rgba(31, 36, 48, 0.16);
+    box-shadow: inset 0 0 0 3px rgba(255,255,255,0.25);
+  }
+  .theme-option[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    font-weight: 700;
+  }
+  .theme-option[aria-pressed="true"]::after {
+    content: "✓";
+    margin-left: auto;
+    font-weight: 800;
+  }
+  .theme-option:focus-visible, .btn-icon:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    height: 100dvh;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.75;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar {
+    flex: 0 0 auto;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--toolbar-bg);
+    backdrop-filter: saturate(180%) blur(8px);
+    -webkit-backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .brand {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--heading);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    background: transparent;
+    padding: 4px 6px;
+    margin-left: -6px;
+    border-radius: 8px;
+  }
+  .brand:hover { background: var(--accent-soft); }
+  .brand .logo {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  button {
+    font-family: var(--sans);
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    padding: 8px 14px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--accent-strong); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--accent-strong);
+    padding: 7px 12px;
+    border: 1px solid var(--accent-border);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn-ghost:hover { background: var(--accent-soft); }
+  .btn-ghost.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-icon {
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 9px;
+    border: 1px solid var(--card-border);
+    font-size: 15px;
+    line-height: 1;
+  }
+  .btn-icon:hover { background: var(--accent-soft); color: var(--accent-strong); }
+  .btn-save {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    padding: 6px 14px;
+    border: 1px solid var(--accent-border);
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    position: relative;
+  }
+  .btn-save:hover { filter: brightness(0.96); }
+  .btn-save:disabled { opacity: 0.6; cursor: default; }
+  .btn-save.is-dirty::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #f59e0b;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* ---------- Dropdown Menu ---------- */
+  .menu-wrap { position: relative; }
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 210px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: var(--menu-shadow);
+    padding: 6px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .dropdown-menu[hidden] { display: none; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .menu-item:hover { background: var(--accent-soft); color: var(--accent-strong); }
+  .menu-item:disabled { opacity: 0.45; cursor: not-allowed; }
+  .menu-sep { height: 1px; background: var(--card-border); margin: 4px 6px; }
+
+  /* ---------- Mobile Edit/Preview Tab Bar ---------- */
+  .mobile-tabs {
+    display: none;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--card);
+    border-bottom: 1px solid var(--card-border);
+    gap: 8px;
+  }
+  .mobile-tab-group {
+    display: flex;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .mobile-tab {
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 14px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .mobile-tab.active {
+    background: var(--card);
+    color: var(--heading);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  /* ---------- Single view ---------- */
+  .view-single {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 28px auto 72px;
+    padding: 0 20px;
+  }
+
+  .empty-state {
+    background: var(--card);
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 56px 28px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 44px; margin-bottom: 10px; }
+  .empty-state h2 { margin: 0 0 8px; color: var(--heading); font-size: 20px; font-weight: 700; }
+  .empty-state p { margin: 6px 0; font-size: 14px; }
+  .empty-state code {
+    font-family: var(--mono);
+    background: var(--code-bg);
+    color: var(--accent-strong);
+    padding: 0.1em 0.4em;
+    border-radius: 4px;
+    font-size: 0.9em;
+  }
+  .empty-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .empty-actions .btn-primary,
+  .empty-actions .btn-ghost {
+    padding: 10px 20px;
+    font-size: 15px;
+  }
+  .resume-box {
+    margin: 18px auto 0;
+    max-width: 420px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+  }
+  .resume-box[hidden] { display: none; }
+  .resume-info { min-width: 0; }
+  .resume-label { font-size: 11.5px; color: var(--accent-strong); font-weight: 700; }
+  .resume-name {
+    font-size: 13.5px;
+    color: var(--heading);
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .empty-state .hint { margin-top: 14px; font-size: 13px; color: var(--muted); opacity: 0.8; }
+
+  .features { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 20px; }
+  .feature {
+    font-size: 12px;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* ---------- Split view ---------- */
+  .view-split {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .view-split[hidden] { display: none !important; }
+
+  .split-editor, .split-preview {
+    flex: 1 1 50%;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .split-editor {
+    border-right: 1px solid var(--card-border);
+    background: var(--editor-bg);
+  }
+
+  .pane-title {
+    flex: 0 0 auto;
+    padding: 8px 16px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    border-bottom: 1px solid var(--card-border);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 43px;
+  }
+  .pane-actions { display: flex; align-items: center; gap: 6px; }
+
+  .split-editor textarea {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    border: none;
+    outline: none;
+    resize: none;
+    padding: 18px 20px;
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--editor-bg);
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .split-preview-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px;
+  }
+  .split-preview .doc-card { max-width: 780px; margin: 0 auto; }
+
+  /* ---------- Toast notification ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%) translateY(16px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ---------- Drop overlay ---------- */
+  .drop-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(13, 148, 136, 0.12);
+    border: 3px dashed var(--accent);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    pointer-events: none;
+  }
+  .drop-overlay.show { display: flex; }
+
+  /* ---------- Document card ---------- */
+  .doc-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.05), 0 8px 24px rgba(16, 24, 40, 0.04);
+    padding: 40px 48px 52px;
+  }
+
+  .doc-filename {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    word-break: break-all;
+  }
+
+  .doc-title {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.35;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--heading);
+    word-break: break-word;
+  }
+
+  .doc-sub { margin-top: 6px; color: var(--muted); font-size: 14px; }
+
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .tag {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3px 11px;
+    border-radius: 999px;
+    line-height: 1.5;
+  }
+
+  .meta-right { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .meta-right .dot { opacity: 0.5; }
+
+  .divider { border: none; border-top: 1px solid var(--card-border); margin: 22px 0 4px; }
+
+  /* ---------- Body typography ---------- */
+  .content { margin-top: 22px; word-wrap: break-word; overflow-wrap: break-word; }
+
+  .content h1 { font-size: 26px; color: var(--heading); }
+  .content h2 {
+    font-size: 21px;
+    margin: 2em 0 0.7em;
+    padding-bottom: 0.35em;
+    border-bottom: 1px solid var(--card-border);
+    color: var(--heading);
+  }
+  .content h3 { font-size: 18px; margin: 1.6em 0 0.5em; color: var(--heading); }
+  .content h4 { font-size: 16px; margin: 1.4em 0 0.4em; color: var(--heading); }
+
+  .content p { margin: 0.85em 0; }
+  .content img { max-width: 100%; height: auto; border-radius: 8px; display: block; margin: 1em 0; }
+
+  .content a { color: var(--accent); text-decoration: none; }
+  .content a:hover { text-decoration: underline; }
+
+  a.internal-link { color: var(--accent-strong); border-bottom: 1px dashed var(--accent); }
+  a.internal-link:hover { background: var(--accent-soft); text-decoration: none; }
+  a.internal-link.is-unresolved { color: var(--muted); border-bottom-style: dotted; opacity: 0.9; cursor: default; }
+
+  strong { font-weight: 700; color: var(--heading); }
+
+  mark { background: var(--mark-bg); color: inherit; padding: 0.12em 0.28em; border-radius: 4px; font-weight: 600; }
+
+  .content code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--code-bg);
+    color: var(--accent-strong);
+    padding: 0.16em 0.42em;
+    border-radius: 5px;
+    word-break: break-word;
+  }
+
+  .pre-wrap {
+    position: relative;
+    margin: 1em 0;
+  }
+  .content pre {
+    background: var(--pre-bg);
+    border: 1px solid var(--pre-border);
+    border-radius: 10px;
+    padding: 15px 17px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    line-height: 1.6;
+    margin: 0;
+  }
+  .content pre code {
+    background: transparent;
+    color: var(--text);
+    padding: 0;
+    font-size: 13px;
+    word-break: normal;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--card);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+  .copy-btn:hover { opacity: 1; color: var(--accent-strong); }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 1.3em 0;
+  }
+  .content table { border-collapse: collapse; width: 100%; margin: 0; font-size: 14px; }
+  .content th, .content td { border: 1px solid var(--border); padding: 9px 13px; text-align: left; vertical-align: top; }
+  .content th { background: var(--table-head-bg); color: var(--accent-strong); font-weight: 700; white-space: nowrap; }
+  .content tr:nth-child(even) td { background: var(--table-stripe); }
+
+  .content hr { border: none; border-top: 1px solid var(--card-border); margin: 2em 0; }
+
+  .content ul, .content ol { margin: 0.8em 0; padding-left: 1.5em; }
+  .content li { margin: 0.35em 0; }
+  .content li > ul, .content li > ol { margin: 0.2em 0; }
+
+  .content blockquote {
+    margin: 1em 0;
+    padding: 4px 16px;
+    border-left: 4px solid var(--border);
+    color: var(--muted);
+    background: var(--quote-bg);
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-left: 4px solid var(--c, #0d9488);
+    background: var(--cbg, #f0fdfa);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin: 1.3em 0;
+  }
+  [data-theme="dark"] .callout {
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .callout-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    color: var(--ct, #0f766e);
+    font-size: 15px;
+  }
+  .callout.is-foldable .callout-title { cursor: pointer; user-select: none; }
+  .callout-icon { font-size: 15px; line-height: 1; }
+  .callout-chevron { margin-left: auto; font-size: 13px; transition: transform 0.2s ease; opacity: 0.6; }
+  .callout.is-collapsed .callout-chevron { transform: rotate(-90deg); }
+  .callout-content { margin-top: 6px; }
+  .callout-content > :first-child { margin-top: 4px; }
+  .callout-content > :last-child { margin-bottom: 0; }
+  .callout.is-collapsed .callout-content { display: none; }
+
+  .callout-note, .callout-abstract, .callout-summary, .callout-tldr { --c:#0891b2; --cbg:#ecfeff; --ct:#0e7490; }
+  .callout-tip, .callout-hint, .callout-success, .callout-done { --c:#0d9488; --cbg:#f0fdfa; --ct:#0f766e; }
+  .callout-example { --c:#7c3aed; --cbg:#f5f3ff; --ct:#6d28d9; }
+  .callout-important { --c:#e11d48; --cbg:#fff1f2; --ct:#be123c; }
+  .callout-warning, .callout-caution, .callout-attention { --c:#d97706; --cbg:#fffbeb; --ct:#b45309; }
+  .callout-question, .callout-help, .callout-faq { --c:#2563eb; --cbg:#eff6ff; --ct:#1d4ed8; }
+  .callout-info { --c:#0891b2; --cbg:#ecfeff; --ct:#0e7490; }
+  .callout-danger, .callout-error { --c:#dc2626; --cbg:#fef2f2; --ct:#b91c1c; }
+  .callout-quote { --c:#6b7280; --cbg:#f9fafb; --ct:#4b5563; }
+
+  /* ---------- Mermaid ---------- */
+  .mermaid { display: flex; justify-content: center; margin: 1.6em 0; overflow-x: auto; padding: 10px 0; }
+  .mermaid svg { max-width: 100%; height: auto; }
+  .mermaid-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    white-space: pre-wrap;
+  }
+
+  /* ---------- Mobile & Tablet Responsive ---------- */
+  @media (max-width: 768px) {
+    .toolbar {
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      gap: 8px;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .toolbar .brand {
+      padding: 0;
+      margin: 0;
+      flex: 0 0 auto;
+    }
+    .toolbar .brand .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    .brand-text { display: none; }
+    .toolbar-actions {
+      flex: 0 1 auto;
+      min-width: 0;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+    .toolbar #themeBtn { display: none; }
+    .toolbar .btn-primary,
+    .toolbar .btn-ghost,
+    .toolbar .btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      min-height: 36px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      line-height: 1;
+    }
+    .toolbar .btn-primary, .toolbar .btn-ghost { padding: 0 12px; }
+    .toolbar .btn-icon { width: 36px; min-width: 36px; padding: 0; font-size: 16px; }
+
+    /* Dropdowns use viewport positioning on touch devices so they can never
+       be clipped by the toolbar or pushed outside a narrow WebView. */
+    .dropdown-menu {
+      position: fixed;
+      z-index: 1000;
+      width: min(280px, calc(100vw - 24px));
+      min-width: 0;
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .menu-item { min-height: 44px; white-space: normal; }
+    .theme-menu-label { padding: 9px 12px 6px; }
+
+    .mobile-tabs { display: flex; min-height: 52px; }
+    .view-split { flex-direction: column; width: 100%; min-width: 0; }
+    .split-editor, .split-preview { flex: 1 1 auto; width: 100%; min-width: 0; border-right: none; }
+    .split-editor .pane-title, .split-preview .pane-title { display: none; }
+
+    .view-split[data-mobile-pane="editor"] .split-preview { display: none; }
+    .view-split[data-mobile-pane="preview"] .split-editor { display: none; }
+
+    .split-editor textarea { width: 100%; min-width: 0; font-size: 16px; padding: 14px 16px; }
+    .split-preview-scroll { padding: 12px 10px 32px; min-width: 0; }
+    .split-preview .doc-card { width: 100%; }
+
+    .page { width: 100%; max-width: 100%; margin: 12px auto 36px; padding: 0 10px; }
+    .doc-card { min-width: 0; padding: 22px 16px 28px; border-radius: 12px; }
+    .doc-title { font-size: 23px; }
+    .doc-meta { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .empty-state { padding: 36px 18px; }
+    .content { min-width: 0; }
+    .content h1 { font-size: 22px; }
+    .content h2 { font-size: 19px; }
+    .content h3 { font-size: 16.5px; }
+    .content pre { max-width: 100%; }
+  }
+
+  @media (max-width: 520px) {
+    .toolbar {
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+      gap: 6px;
+    }
+    .toolbar-actions { gap: 6px; }
+    .toolbar .btn-primary, .toolbar .btn-ghost { padding: 0 10px; font-size: 13px; }
+    .mobile-tab { min-height: 38px; padding: 6px 13px; }
+    .btn-save { min-height: 38px; padding: 6px 14px; }
+    .doc-title { font-size: 21px; }
+  }
+
+  @media (hover: none) {
+    .empty-state .hint { display: none; }
+  }
+
+  /* ---------- Print / Vector PDF ---------- */
+  @page { margin: 16mm 14mm; }
+  @media print {
+    :root, [data-theme="dark"] {
+      --bg: #ffffff; --card: #ffffff; --card-border: #e5e7eb; --text: #1f2430;
+      --heading: #111827; --muted: #6b7280; --accent: #0d9488; --accent-strong: #0f766e;
+      --accent-soft: #e6f7f4; --accent-border: #c9efe8; --border: #e5e7eb;
+      --code-bg: #f1f5f9; --pre-bg: #f8fafc; --pre-border: #e6eaee;
+      --table-head-bg: #f0fdfa; --table-stripe: #fafafa; --quote-bg: #fafafa; --mark-bg: #fef08a;
+    }
+    html, body { height: auto; overflow: visible; background: #fff; color: #1f2430; }
+    .toolbar, .mobile-tabs, .drop-overlay, .toast, .copy-btn, .view-split, .empty-state { display: none !important; }
+    .view-single { display: block !important; overflow: visible; padding: 0; }
+    .page { max-width: none; margin: 0; padding: 0; }
+    .doc-card { border: none; box-shadow: none; padding: 0; }
+    .callout, .pre-wrap, .table-wrap, .mermaid { break-inside: avoid; page-break-inside: avoid; }
+    h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <button type="button" class="brand" id="homeBtn" title="返回首页">
+    <span class="logo">📄</span>
+    <span class="brand-text">小酒的 MD Reader</span>
+  </button>
+  <div class="toolbar-actions">
+    <button class="btn-icon" id="themeBtn" type="button" title="切换深色主题" aria-label="切换深色主题">🌙</button>
+    <div class="menu-wrap theme-wrap">
+      <button class="btn-icon" id="paletteBtn" type="button" title="选择阅读主题" aria-label="选择阅读主题" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu">🎨</button>
+      <div class="dropdown-menu theme-menu" id="themeMenu" hidden role="group" aria-label="阅读主题">
+        <div class="theme-menu-label">阅读主题</div>
+        <button type="button" class="menu-item theme-option" data-theme-value="light" aria-pressed="true"><span class="theme-swatch" style="background:#f5f6f7"></span>原始浅色</button>
+        <button type="button" class="menu-item theme-option" data-theme-value="paper" aria-pressed="false"><span class="theme-swatch" style="background:#ede7de"></span>奶油纸</button>
+        <button type="button" class="menu-item theme-option" data-theme-value="lavender" aria-pressed="false"><span class="theme-swatch" style="background:#ebebf1"></span>雾蓝紫</button>
+        <button type="button" class="menu-item theme-option" data-theme-value="rose" aria-pressed="false"><span class="theme-swatch" style="background:#f1e7e4"></span>樱花粉</button>
+        <button type="button" class="menu-item theme-option" data-theme-value="dark" aria-pressed="false"><span class="theme-swatch" style="background:#181b24"></span>深色</button>
+      </div>
+    </div>
+    <button class="btn-ghost" id="splitBtn">编辑</button>
+    <button class="btn-primary" id="openBtn">📂 打开</button>
+    <div class="menu-wrap">
+      <button class="btn-ghost" id="moreBtn" aria-haspopup="true" aria-expanded="false">导出 ▾</button>
+      <div class="dropdown-menu" id="moreMenu" hidden>
+        <button type="button" class="menu-item" id="menuWord">📘 导出为 Word (.doc)</button>
+        <button type="button" class="menu-item" id="menuPdf">📕 导出为 PDF (.pdf)</button>
+        <button type="button" class="menu-item" id="menuPrint">🖨️ 打印 / 矢量 PDF</button>
+        <button type="button" class="menu-item" id="menuMd">📄 导出 Markdown (.md)</button>
+        <div class="menu-sep"></div>
+        <button type="button" class="menu-item" id="menuNew">✏️ 新建空白笔记</button>
+        <button type="button" class="menu-item" id="menuHome">🏠 返回首页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay">松开以打开文件</div>
+
+<div class="view-single" id="singleView">
+  <div class="page">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">📝</div>
+      <h2>打开一个 Markdown 文件</h2>
+      <p>支持本地 <code>.md</code> 文档阅读、编辑与导出。</p>
+      <div class="empty-actions">
+        <button class="btn-primary" id="emptyOpenBtn">选择 md 文件</button>
+        <button class="btn-ghost" id="emptyNewBtn">新建空白笔记</button>
+      </div>
+      <div class="resume-box" id="resumeBox" hidden>
+        <div class="resume-info">
+          <div class="resume-label">上次浏览的文档</div>
+          <div class="resume-name" id="resumeName"></div>
+        </div>
+        <button type="button" class="btn-primary" id="resumeBtn">继续阅读</button>
+      </div>
+      <p class="hint">也可以把 .md 文件直接拖进这个窗口</p>
+      <div class="features">
+        <span class="feature">Callout 提示块</span>
+        <span class="feature">==高亮==</span>
+        <span class="feature">[[双链]]</span>
+        <span class="feature">Mermaid 图表</span>
+        <span class="feature">导出 Word / PDF</span>
+      </div>
+    </div>
+    <div class="card-container" id="singleCard"></div>
+  </div>
+</div>
+
+<div class="view-split" id="splitView" data-mobile-pane="editor" hidden>
+  <div class="mobile-tabs">
+    <div class="mobile-tab-group">
+      <button class="mobile-tab active" data-pane="editor">编辑</button>
+      <button class="mobile-tab" data-pane="preview">预览</button>
+    </div>
+    <div class="pane-actions">
+      <button class="btn-save" id="mobileSaveBtn">保存</button>
+    </div>
+  </div>
+  <div class="split-editor">
+    <div class="pane-title">
+      <span>源码 · Markdown</span>
+      <div class="pane-actions">
+        <button class="btn-save" id="saveBtn">保存</button>
+      </div>
+    </div>
+    <textarea id="editor" spellcheck="false" placeholder="在此编辑 Markdown 源码……"></textarea>
+  </div>
+  <div class="split-preview">
+    <div class="pane-title"><span>预览</span></div>
+    <div class="split-preview-scroll">
+      <div class="card-container" id="splitCard"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="fileInput" accept=".md,.markdown,.mdown,.mkd,.mdx,text/markdown,text/plain" hidden>
+
+<script>
+(function () {
+  'use strict';
+
+  var DRAFT_KEY = 'md_reader_draft_v1';
+  var THEME_KEY = 'md_reader_theme_v1';
+  var LAST_LIGHT_THEME_KEY = 'md_reader_last_light_theme_v1';
+
+  var ICONS = {
+    abstract: '📄', summary: '📄', tldr: '📄',
+    tip: '💡', hint: '💡',
+    important: '❗',
+    example: '🧪',
+    warning: '⚠️', caution: '⚠️', attention: '⚠️',
+    question: '❓', help: '❓', faq: '❓',
+    note: '📝', info: 'ℹ️',
+    success: '✅', done: '✅',
+    danger: '🚫', error: '🚫', bug: '🐞',
+    quote: '❝', todo: '☑️'
+  };
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function slugify(s) {
+    return String(s).trim().toLowerCase()
+      .replace(/\s+/g, '-')
+      .replace(/[^a-z0-9\u4e00-\u9fa5-]/g, '');
+  }
+
+  function titleToText(t) {
+    return String(t).replace(/[*_`~=]/g, '').replace(/\[\[|\]\]/g, '').trim();
+  }
+
+  function sanitizeHtml(html) {
+    var tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    tpl.content.querySelectorAll('script, iframe, object, embed, form').forEach(function (el) {
+      el.remove();
+    });
+    tpl.content.querySelectorAll('*').forEach(function (el) {
+      Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+        var name = attr.name.toLowerCase();
+        var val = attr.value.trim().toLowerCase();
+        if (name.indexOf('on') === 0) {
+          el.removeAttribute(attr.name);
+        } else if ((name === 'href' || name === 'src') && val.indexOf('javascript:') === 0) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return tpl.innerHTML;
+  }
+
+  function parseFrontmatter(text) {
+    var m = text.match(/^\s*---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
+    if (!m) return { data: {}, body: text };
+    var data = {}, key = null;
+    m[1].split(/\r?\n/).forEach(function (line) {
+      var kv = line.match(/^([A-Za-z_][\w-]*):\s*(.*)$/);
+      if (kv) {
+        key = kv[1];
+        var v = kv[2].trim();
+        data[key] = v === '' ? [] : v;
+      } else if (key && /^\s+-\s+/.test(line)) {
+        if (!Array.isArray(data[key])) data[key] = [];
+        data[key].push(line.trim().replace(/^-\s*/, '').trim());
+      }
+    });
+    return { data: data, body: text.slice(m[0].length) };
+  }
+
+  function extractFirstHeading(md) {
+    var m = md.match(/^\s*#\s+([^\n]*)\n?/);
+    if (m) return { title: m[1].trim(), rest: md.replace(/^\s*#\s+[^\n]*\n?/, '') };
+    return { title: null, rest: md };
+  }
+
+  function wordCount(text) {
+    var cjk = (text.match(/[\u4e00-\u9fa5]/g) || []).length;
+    var latin = (text.match(/[A-Za-z0-9]+/g) || []).length;
+    return cjk + latin;
+  }
+
+  function preprocessCallouts(md) {
+    var lines = md.split(/\r?\n/);
+    var out = [];
+    var i = 0;
+    var inFence = false;
+    var fenceChar = '';
+
+    while (i < lines.length) {
+      var line = lines[i];
+      var fenceMatch = line.match(/^\s*(```+|~~~+)/);
+      if (fenceMatch) {
+        var fc = fenceMatch[1].charAt(0);
+        if (!inFence) {
+          inFence = true;
+          fenceChar = fc;
+        } else if (fc === fenceChar) {
+          inFence = false;
+        }
+        out.push(line);
+        i++;
+        continue;
+      }
+
+      if (!inFence) {
+        var cm = line.match(/^>\s*\[!(\w+)\]([+-]?)\s*(.*)$/);
+        if (cm) {
+          var type = cm[1].toLowerCase();
+          var fold = cm[2];
+          var title = cm[3].trim() || type.toUpperCase();
+          i++;
+          var inner = [];
+          while (i < lines.length && lines[i].startsWith('>')) {
+            var c = lines[i].slice(1);
+            if (c.charAt(0) === ' ') c = c.slice(1);
+            inner.push(c);
+            i++;
+          }
+          var innerHtml = sanitizeHtml(marked.parse(inner.join('\n')));
+          var foldable = fold === '-' || fold === '+';
+          var collapsed = fold === '-';
+          var cls = 'callout callout-' + type +
+            (foldable ? ' is-foldable' : '') +
+            (collapsed ? ' is-collapsed' : '');
+          out.push('<div class="' + cls + '">');
+          out.push('<div class="callout-title">' +
+            '<span class="callout-icon">' + (ICONS[type] || '📝') + '</span>' +
+            '<span class="callout-title-text">' + escapeHtml(title) + '</span>' +
+            (foldable ? '<span class="callout-chevron">▾</span>' : '') +
+            '</div>');
+          out.push('<div class="callout-content">' + innerHtml + '</div>');
+          out.push('</div>');
+          out.push('');
+          continue;
+        }
+      }
+
+      out.push(line);
+      i++;
+    }
+    return out.join('\n');
+  }
+
+  // ---- marked extensions: ==highlight== and [[wikilink]] ----
+  var highlightExt = {
+    name: 'highlight',
+    level: 'inline',
+    start: function (src) { return src.indexOf('=='); },
+    tokenizer: function (src) {
+      var m = /^==([^=]+)==/.exec(src);
+      if (m) return { type: 'highlight', raw: m[0], text: m[1] };
+    },
+    renderer: function (token) { return '<mark>' + escapeHtml(token.text) + '</mark>'; }
+  };
+
+  var wikilinkExt = {
+    name: 'wikilink',
+    level: 'inline',
+    start: function (src) { return src.indexOf('[['); },
+    tokenizer: function (src) {
+      var m = /^\[\[([^\]]+)\]\]/.exec(src);
+      if (m) return { type: 'wikilink', raw: m[0], target: m[1] };
+    },
+    renderer: function (token) {
+      var t = token.target;
+      var text = t, href = '#', unresolved = false;
+      if (t.indexOf('|') !== -1) {
+        var parts = t.split('|');
+        text = parts[1];
+        t = parts[0];
+      }
+      if (t.charAt(0) === '#') {
+        href = '#' + slugify(t.slice(1));
+        text = text === token.target ? t.slice(1) : text;
+      } else {
+        unresolved = true;
+      }
+      var cls = 'internal-link' + (unresolved ? ' is-unresolved' : '');
+      return '<a class="' + cls + '" href="' + href + '">' + escapeHtml(text) + '</a>';
+    }
+  };
+
+  marked.use({ extensions: [highlightExt, wikilinkExt] });
+
+  function getMermaidConfig(isDark, htmlLabels) {
+    return {
+      startOnLoad: false,
+      theme: isDark ? 'dark' : 'base',
+      securityLevel: 'strict',
+      fontFamily: '-apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+      flowchart: { htmlLabels: htmlLabels, curve: 'basis', nodeSpacing: 40, rankSpacing: 50, padding: 12 },
+      themeVariables: isDark ? undefined : {
+        primaryColor: '#E9E6FB',
+        primaryTextColor: '#1f2430',
+        primaryBorderColor: '#8b7bd8',
+        lineColor: '#3f3f46',
+        secondaryColor: '#f4f4f5',
+        tertiaryColor: '#fafafa',
+        edgeLabelBackground: '#f1f1f3',
+        fontFamily: '-apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif',
+        fontSize: '14px'
+      }
+    };
+  }
+
+  function initMermaid(isDark) {
+    if (typeof mermaid === 'undefined') return;
+    mermaid.initialize(getMermaidConfig(isDark, true));
+  }
+
+  // ---- state ----
+  var currentSource = null;
+  var currentFileName = '';
+  var fileHandle = null;
+  var splitMode = false;
+  var isDirty = false;
+  var toastTimer = null;
+
+  // ---- DOM refs ----
+  var singleView = document.getElementById('singleView');
+  var splitView = document.getElementById('splitView');
+  var emptyState = document.getElementById('emptyState');
+  var singleCard = document.getElementById('singleCard');
+  var splitCard = document.getElementById('splitCard');
+  var editor = document.getElementById('editor');
+  var splitBtn = document.getElementById('splitBtn');
+  var saveBtn = document.getElementById('saveBtn');
+  var mobileSaveBtn = document.getElementById('mobileSaveBtn');
+  var themeBtn = document.getElementById('themeBtn');
+  var paletteBtn = document.getElementById('paletteBtn');
+  var themeMenu = document.getElementById('themeMenu');
+  var moreBtn = document.getElementById('moreBtn');
+  var moreMenu = document.getElementById('moreMenu');
+  var THEME_OPTIONS = ['light', 'paper', 'lavender', 'rose', 'dark'];
+  var lastLightTheme = 'light';
+  var menuWord = document.getElementById('menuWord');
+  var menuPdf = document.getElementById('menuPdf');
+  var menuPrint = document.getElementById('menuPrint');
+  var menuMd = document.getElementById('menuMd');
+  var resumeBox = document.getElementById('resumeBox');
+  var resumeName = document.getElementById('resumeName');
+  var fileInput = document.getElementById('fileInput');
+  var dropOverlay = document.getElementById('dropOverlay');
+  var toastEl = document.getElementById('toast');
+
+  function showToast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, ms || 2600);
+  }
+
+  function setDirty(dirty) {
+    isDirty = dirty;
+    [saveBtn, mobileSaveBtn].forEach(function (btn) {
+      btn.classList.toggle('is-dirty', dirty);
+    });
+  }
+
+  function saveDraft() {
+    try {
+      if (currentSource === null) return;
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        source: currentSource,
+        fileName: currentFileName,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  function refreshResumeBanner() {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) { resumeBox.hidden = true; return; }
+      var draft = JSON.parse(raw);
+      if (draft && typeof draft.source === 'string' && draft.source.length > 0) {
+        resumeName.textContent = draft.fileName || '未命名.md';
+        resumeBox.hidden = false;
+      } else {
+        resumeBox.hidden = true;
+      }
+    } catch (e) {
+      resumeBox.hidden = true;
+    }
+  }
+
+  function updateExportMenuState() {
+    var hasDoc = currentSource !== null;
+    menuWord.disabled = !hasDoc;
+    menuPdf.disabled = !hasDoc;
+    menuPrint.disabled = !hasDoc;
+    menuMd.disabled = !hasDoc;
+  }
+
+  function updateThemeMenu(activeTheme) {
+    themeMenu.querySelectorAll('[data-theme-value]').forEach(function (item) {
+      item.setAttribute('aria-pressed', item.getAttribute('data-theme-value') === activeTheme ? 'true' : 'false');
+    });
+  }
+
+  function applyTheme(theme) {
+    if (THEME_OPTIONS.indexOf(theme) === -1) theme = 'light';
+    var isDark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.textContent = isDark ? '☀️' : '🌙';
+    themeBtn.title = isDark ? '切换回浅色主题' : '切换到深色主题';
+    themeBtn.setAttribute('aria-label', themeBtn.title);
+    if (!isDark) {
+      lastLightTheme = theme;
+      try { localStorage.setItem(LAST_LIGHT_THEME_KEY, theme); } catch (e) {}
+    }
+    updateThemeMenu(theme);
+    initMermaid(isDark);
+    if (currentSource !== null) {
+      renderInto(splitMode ? splitCard : singleCard, currentSource, currentFileName);
+    }
+  }
+
+  (function initTheme() {
+    var saved = null;
+    var savedLight = null;
+    try {
+      saved = localStorage.getItem(THEME_KEY);
+      savedLight = localStorage.getItem(LAST_LIGHT_THEME_KEY);
+    } catch (e) {}
+    if (savedLight && savedLight !== 'dark' && THEME_OPTIONS.indexOf(savedLight) !== -1) {
+      lastLightTheme = savedLight;
+    }
+    if (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      saved = 'dark';
+    }
+    applyTheme(THEME_OPTIONS.indexOf(saved) !== -1 ? saved : 'light');
+  })();
+
+  function computeTitle(source, fileName) {
+    var parsed = parseFrontmatter(source);
+    var heading = extractFirstHeading(parsed.body);
+    var baseName = fileName ? fileName.replace(/\.[^.]+$/, '') : '未命名';
+    return titleToText(parsed.data.title || heading.title || baseName);
+  }
+
+  function buildCardHtml(source, fileName) {
+    var parsed = parseFrontmatter(source);
+    var data = parsed.data;
+    var heading = extractFirstHeading(parsed.body);
+    var md = heading.rest.replace(/%%[\s\S]*?%%/g, '');
+    var baseName = fileName ? fileName.replace(/\.[^.]+$/, '') : '未命名';
+    var title = titleToText(data.title || heading.title || baseName);
+
+    md = preprocessCallouts(md);
+    md = md.replace(/^\^([A-Za-z0-9-]+)\s*$/gm, '<a id="$1"></a>');
+    var bodyHtml = sanitizeHtml(marked.parse(md));
+
+    var tagsHtml = '';
+    (Array.isArray(data.tags) ? data.tags : []).forEach(function (t) {
+      tagsHtml += '<span class="tag">#' + escapeHtml(t) + '</span>';
+    });
+
+    var metaHtml = '';
+    if (data.date) metaHtml += escapeHtml(data.date) + '<span class="dot">·</span>';
+    metaHtml += wordCount(parsed.body) + ' 字';
+
+    var subHtml = (Array.isArray(data.aliases) && data.aliases.length)
+      ? '<div class="doc-sub">' + escapeHtml(data.aliases.join(' · ')) + '</div>' : '';
+
+    var fnHtml = fileName ? escapeHtml(fileName) : '';
+
+    return '<div class="doc-card">' +
+      '<header class="doc-header">' +
+        '<div class="doc-filename">' + fnHtml + '</div>' +
+        '<h1 class="doc-title">' + escapeHtml(title) + '</h1>' +
+        subHtml +
+        '<div class="doc-meta">' +
+          '<div class="tags">' + tagsHtml + '</div>' +
+          '<div class="meta-right">' + metaHtml + '</div>' +
+        '</div>' +
+      '</header>' +
+      '<hr class="divider">' +
+      '<article class="content">' + bodyHtml + '</article>' +
+    '</div>';
+  }
+
+  function enhanceContent(root) {
+    var seenIds = {};
+    root.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(function (h) {
+      var base = h.id || slugify(h.textContent) || 'section';
+      if (seenIds[base]) {
+        seenIds[base]++;
+        h.id = base + '-' + seenIds[base];
+      } else {
+        seenIds[base] = 1;
+        h.id = base;
+      }
+    });
+
+    root.querySelectorAll('table').forEach(function (tbl) {
+      if (tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
+
+    root.querySelectorAll('pre').forEach(function (pre) {
+      var code = pre.querySelector('code');
+      if (code && code.classList.contains('language-mermaid')) return;
+      if (pre.parentElement && pre.parentElement.classList.contains('pre-wrap')) return;
+      var wrap = document.createElement('div');
+      wrap.className = 'pre-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = '复制';
+      btn.addEventListener('click', function () {
+        var txt = pre.textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            btn.textContent = '已复制';
+            setTimeout(function () { btn.textContent = '复制'; }, 1500);
+          });
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  async function renderMermaid(container) {
+    var blocks = Array.prototype.slice.call(container.querySelectorAll('pre code.language-mermaid'));
+    for (var i = 0; i < blocks.length; i++) {
+      var code = blocks[i];
+      var pre = code.parentNode;
+      var div = document.createElement('div');
+      div.className = 'mermaid';
+      div.setAttribute('data-mermaid-src', code.textContent);
+      div.textContent = code.textContent;
+      pre.parentNode.replaceChild(div, pre);
+    }
+    if (!container.querySelector('.mermaid')) return;
+    if (typeof mermaid === 'undefined') {
+      container.querySelectorAll('.mermaid').forEach(function (d) {
+        d.innerHTML = '<div class="mermaid-error">Mermaid 库未能加载，无法渲染图表。</div>';
+      });
+      return;
+    }
+    try {
+      await mermaid.run({ querySelector: '#' + container.id + ' .mermaid' });
+    } catch (e) {
+      container.querySelectorAll('.mermaid').forEach(function (d) {
+        if (!d.querySelector('svg')) {
+          d.innerHTML = '<div class="mermaid-error">' + escapeHtml(String(e && e.message || e)) + '</div>';
+        }
+      });
+    }
+  }
+
+  function renderInto(container, source, fileName) {
+    container.innerHTML = buildCardHtml(source, fileName);
+    enhanceContent(container);
+    renderMermaid(container);
+  }
+
+  function applyCurrent() {
+    emptyState.hidden = true;
+    document.title = computeTitle(currentSource, currentFileName) + ' · MD 阅读器';
+    updateExportMenuState();
+    if (splitMode) {
+      editor.value = currentSource;
+      renderInto(splitCard, currentSource, currentFileName);
+    } else {
+      renderInto(singleCard, currentSource, currentFileName);
+    }
+    saveDraft();
+  }
+
+  function goHome() {
+    if (isDirty) saveDraft();
+    currentSource = null;
+    currentFileName = '';
+    fileHandle = null;
+    setDirty(false);
+    splitMode = false;
+    splitView.hidden = true;
+    singleView.hidden = false;
+    splitBtn.classList.remove('active');
+    splitBtn.textContent = '编辑';
+    singleCard.innerHTML = '';
+    splitCard.innerHTML = '';
+    emptyState.hidden = false;
+    document.title = 'MD 阅读器';
+    updateExportMenuState();
+    refreshResumeBanner();
+  }
+
+  function createNewNote() {
+    currentSource = '# 新建笔记\n\n在这里开始写作……\n';
+    currentFileName = 'note.md';
+    fileHandle = null;
+    setDirty(true);
+    updateExportMenuState();
+    showSplit();
+    if (window.innerWidth <= 768) {
+      splitView.setAttribute('data-mobile-pane', 'editor');
+      document.querySelectorAll('.mobile-tab').forEach(function (t) {
+        t.classList.toggle('active', t.getAttribute('data-pane') === 'editor');
+      });
+    }
+    editor.focus();
+    saveDraft();
+  }
+
+  function showSingle() {
+    splitMode = false;
+    splitView.hidden = true;
+    singleView.hidden = false;
+    splitBtn.classList.remove('active');
+    splitBtn.textContent = '编辑';
+    emptyState.hidden = currentSource !== null;
+    if (currentSource !== null) renderInto(singleCard, currentSource, currentFileName);
+  }
+
+  function showSplit() {
+    splitMode = true;
+    singleView.hidden = true;
+    splitView.hidden = false;
+    splitBtn.classList.add('active');
+    splitBtn.textContent = '阅读';
+    if (currentSource === null) {
+      currentSource = '# 新建笔记\n\n';
+      currentFileName = 'note.md';
+    }
+    updateExportMenuState();
+    editor.value = currentSource;
+    renderInto(splitCard, currentSource, currentFileName);
+  }
+
+  function toggleSplit() {
+    if (splitMode) showSingle();
+    else showSplit();
+  }
+
+  // ---- file reading ----
+  function readFileText(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve(r.result); };
+      r.onerror = function () { reject(new Error('读取文件失败')); };
+      r.readAsText(file, 'utf-8');
+    });
+  }
+
+  function pickViaInput() {
+    return new Promise(function (resolve) {
+      var input = fileInput;
+      input.value = '';
+      input.onchange = function () {
+        var f = input.files && input.files[0];
+        if (!f) { resolve(null); return; }
+        readFileText(f).then(function (text) {
+          resolve({ text: text, name: f.name, handle: null });
+        }, function (err) { showToast(err.message); resolve(null); });
+      };
+      input.click();
+    });
+  }
+
+  async function pickViaFilePicker() {
+    var handles = await window.showOpenFilePicker({
+      multiple: false,
+      types: [{
+        description: 'Markdown',
+        accept: { 'text/markdown': ['.md', '.markdown', '.mdown', '.mkd', '.mdx', '.txt'] }
+      }]
+    });
+    var handle = handles[0];
+    var file = await handle.getFile();
+    var text = await file.text();
+    return { text: text, name: file.name, handle: handle };
+  }
+
+  function pickFile() {
+    if (!window.showOpenFilePicker) return pickViaInput();
+    return pickViaFilePicker().catch(function (e) {
+      if (e && e.name === 'AbortError') return null;
+      return pickViaInput();
+    });
+  }
+
+  async function openFile() {
+    try {
+      var result = await pickFile();
+      if (!result) return;
+      currentSource = result.text;
+      currentFileName = result.name;
+      fileHandle = result.handle || null;
+      setDirty(false);
+      applyCurrent();
+    } catch (e) {
+      showToast('打开文件失败：' + (e && e.message ? e.message : e));
+    }
+  }
+
+  // ---- save & export ----
+  function flashSaved(msg) {
+    setDirty(false);
+    [saveBtn, mobileSaveBtn].forEach(function (btn) {
+      btn.textContent = '已保存 ✓';
+      btn.disabled = true;
+    });
+    if (msg) showToast(msg);
+    setTimeout(function () {
+      [saveBtn, mobileSaveBtn].forEach(function (btn) {
+        btn.textContent = '保存';
+        btn.disabled = false;
+      });
+    }, 1200);
+  }
+
+  function downloadBlob(blob, filename) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      a.remove();
+      URL.revokeObjectURL(url);
+    }, 10000);
+  }
+
+  async function shareOrDownloadBlob(blob, filename, successMsg) {
+    try {
+      downloadBlob(blob, filename);
+      if (successMsg) showToast(successMsg);
+    } catch (err) {
+      if (navigator.share && navigator.canShare) {
+        var file = new File([blob], filename, { type: blob.type });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: filename });
+          showToast('已通过系统分享导出：' + filename);
+          return;
+        }
+      }
+      throw err;
+    }
+  }
+
+  async function save() {
+    if (currentSource === null) return;
+    saveDraft();
+
+    if (fileHandle && fileHandle.createWritable) {
+      try {
+        if (fileHandle.queryPermission) {
+          var perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+          if (perm !== 'granted' && fileHandle.requestPermission) {
+            perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+          }
+          if (perm !== 'granted') throw new Error('无写入权限');
+        }
+        var writable = await fileHandle.createWritable();
+        await writable.write(currentSource);
+        await writable.close();
+        flashSaved('已保存到原文件');
+        return;
+      } catch (fsErr) {
+        console.warn('Direct write failed, falling back to export:', fsErr);
+      }
+    }
+
+    try {
+      var name = currentFileName || 'note.md';
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      var blob = new Blob([currentSource], { type: 'text/markdown;charset=utf-8' });
+      await shareOrDownloadBlob(blob, name, '');
+      flashSaved(isMobile ? '已导出副本：' + name : '已下载：' + name);
+    } catch (e) {
+      showToast('保存失败，请尝试复制源码：' + (e && e.message ? e.message : e), 4000);
+    }
+  }
+
+  var EXPORT_THEMES = {
+    light: {
+      isDark: false,
+      bg: '#ffffff',
+      card: '#ffffff',
+      cardBorder: '#eceef0',
+      text: '#1f2430',
+      heading: '#111827',
+      muted: '#6b7280',
+      accent: '#0d9488',
+      accentStrong: '#0f766e',
+      accentSoft: '#e6f7f4',
+      accentBorder: '#c9efe8',
+      border: '#e5e7eb',
+      codeBg: '#f1f5f9',
+      preBg: '#f8fafc',
+      preBorder: '#e6eaee',
+      tableHeadBg: '#f0fdfa',
+      tableStripe: '#fafafa',
+      quoteBg: '#fafafa',
+      markBg: '#fef08a'
+    },
+    paper: {
+      isDark: false,
+      bg: '#ede7de',
+      card: '#fffdf8',
+      cardBorder: '#eadfd2',
+      text: '#40352e',
+      heading: '#30251f',
+      muted: '#968477',
+      accent: '#ad7258',
+      accentStrong: '#925c46',
+      accentSoft: '#f5e8de',
+      accentBorder: '#e8d0c1',
+      border: '#e7dbcf',
+      codeBg: '#f4eee7',
+      preBg: '#faf7f1',
+      preBorder: '#e9dfd4',
+      tableHeadBg: '#f5ede4',
+      tableStripe: '#fcf9f4',
+      quoteBg: '#f8f3ec',
+      markBg: '#f9e7a8'
+    },
+    lavender: {
+      isDark: false,
+      bg: '#ebebf1',
+      card: '#fdfdff',
+      cardBorder: '#dfe1ec',
+      text: '#34364a',
+      heading: '#262a3e',
+      muted: '#85889f',
+      accent: '#7180b4',
+      accentStrong: '#596a9f',
+      accentSoft: '#e9ebf7',
+      accentBorder: '#d3d8ed',
+      border: '#dfe2ed',
+      codeBg: '#f0f1f7',
+      preBg: '#f8f9fc',
+      preBorder: '#e4e6ef',
+      tableHeadBg: '#eef0fa',
+      tableStripe: '#f7f8fc',
+      quoteBg: '#f5f6fb',
+      markBg: '#f7e9a8'
+    },
+    rose: {
+      isDark: false,
+      bg: '#f1e7e4',
+      card: '#fffcfa',
+      cardBorder: '#efdcd6',
+      text: '#493832',
+      heading: '#382721',
+      muted: '#a08379',
+      accent: '#c66a5a',
+      accentStrong: '#a94e42',
+      accentSoft: '#fbe9e4',
+      accentBorder: '#efcfc7',
+      border: '#ecd9d3',
+      codeBg: '#f7efed',
+      preBg: '#fff8f5',
+      preBorder: '#efdfda',
+      tableHeadBg: '#f9eeeb',
+      tableStripe: '#fdf8f6',
+      quoteBg: '#faf1ee',
+      markBg: '#f9e4a9'
+    },
+    dark: {
+      isDark: true,
+      bg: '#0f1117',
+      card: '#181b24',
+      cardBorder: '#262a36',
+      text: '#e2e8f0',
+      heading: '#f8fafc',
+      muted: '#94a3b8',
+      accent: '#14b8a6',
+      accentStrong: '#2dd4bf',
+      accentSoft: '#163537',
+      accentBorder: '#1f5352',
+      border: '#2d3343',
+      codeBg: '#232836',
+      preBg: '#12151d',
+      preBorder: '#262a36',
+      tableHeadBg: '#163235',
+      tableStripe: '#1d202b',
+      quoteBg: '#1e222d',
+      markBg: '#5c4d19'
+    }
+  };
+
+  function getActiveExportTheme() {
+    var key = document.documentElement.getAttribute('data-theme') || 'light';
+    return EXPORT_THEMES[key] || EXPORT_THEMES.light;
+  }
+
+  async function renderMermaidToPng(mermaidSource, index, theme) {
+    if (typeof mermaid === 'undefined') return null;
+    var activeTheme = theme || getActiveExportTheme();
+    try {
+      mermaid.initialize(getMermaidConfig(activeTheme.isDark, false));
+      var res = await mermaid.render('export_mermaid_' + Date.now() + '_' + index, mermaidSource);
+      var temp = document.createElement('div');
+      temp.style.position = 'fixed';
+      temp.style.left = '0';
+      temp.style.top = '0';
+      temp.style.zIndex = '-1';
+      temp.style.visibility = 'hidden';
+      temp.innerHTML = res.svg;
+      document.body.appendChild(temp);
+      var svgEl = temp.querySelector('svg');
+      if (!svgEl) { temp.remove(); return null; }
+
+      var vb = svgEl.viewBox && svgEl.viewBox.baseVal;
+      var w = (vb && vb.width) ? vb.width : (svgEl.getBoundingClientRect().width || 600);
+      var h = (vb && vb.height) ? vb.height : (svgEl.getBoundingClientRect().height || 300);
+      w = Math.max(Math.ceil(w), 120);
+      h = Math.max(Math.ceil(h), 80);
+
+      svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svgEl.setAttribute('width', w);
+      svgEl.setAttribute('height', h);
+      var xml = new XMLSerializer().serializeToString(svgEl);
+      temp.remove();
+
+      var svgDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+      return await new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var scale = 2;
+            var canvas = document.createElement('canvas');
+            canvas.width = w * scale;
+            canvas.height = h * scale;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = activeTheme.card;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, w, h);
+            var dataUrl = canvas.toDataURL('image/png');
+            resolve({
+              dataUrl: dataUrl,
+              base64: dataUrl.split(',')[1],
+              width: Math.min(w, 540),
+              height: Math.round(h * (Math.min(w, 540) / w))
+            });
+          } catch (err) {
+            resolve(null);
+          }
+        };
+        img.onerror = function () { resolve(null); };
+        img.src = svgDataUrl;
+      });
+    } catch (e) {
+      return null;
+    } finally {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      initMermaid(isDark);
+    }
+  }
+
+  async function buildExportDocument(forWord) {
+    var wrapper = document.createElement('div');
+    wrapper.innerHTML = buildCardHtml(currentSource, currentFileName);
+    enhanceContent(wrapper);
+    wrapper.querySelectorAll('.copy-btn').forEach(function (b) { b.remove(); });
+
+    var images = [];
+    var blocks = Array.prototype.slice.call(wrapper.querySelectorAll('pre code.language-mermaid'));
+    for (var i = 0; i < blocks.length; i++) {
+      var src = blocks[i].textContent;
+      var preWrap = blocks[i].closest('.pre-wrap') || blocks[i].parentNode;
+      var png = await renderMermaidToPng(src, i, getActiveExportTheme());
+      var holder = document.createElement('div');
+      holder.style.textAlign = 'center';
+      holder.style.margin = '12pt 0';
+      if (png) {
+        var fileName = 'chart_' + i + '.png';
+        if (forWord) {
+          holder.innerHTML = '<img src="' + fileName + '" width="' + Math.round(png.width) + '" height="' + Math.round(png.height) + '" />';
+          images.push({ name: fileName, base64: png.base64 });
+        } else {
+          holder.innerHTML = '<img src="' + png.dataUrl + '" style="max-width:100%;height:auto;" />';
+        }
+      } else {
+        holder.innerHTML = '<pre>' + escapeHtml(src) + '</pre>';
+      }
+      preWrap.parentNode.replaceChild(holder, preWrap);
+    }
+
+    return { html: wrapper.innerHTML, images: images };
+  }
+
+  async function exportWord() {
+    if (currentSource === null) return;
+    showToast('正在生成 Word 文档…', 2000);
+
+    var t = getActiveExportTheme();
+    var built = await buildExportDocument(true);
+    var title = computeTitle(currentSource, currentFileName);
+    var baseName = (currentFileName || title || 'note').replace(/\.[^.]+$/, '');
+
+    var htmlDoc =
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+      'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+      'xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><title>' + escapeHtml(title) + '</title>' +
+      '<style>' +
+        'body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:11pt;line-height:1.7;background:' + t.bg + ';color:' + t.text + ';}' +
+        '.doc-card{background:' + t.card + ';border:1pt solid ' + t.cardBorder + ';padding:18pt 22pt;}' +
+        '.doc-filename{font-size:9pt;color:' + t.muted + ';margin-bottom:6pt;}' +
+        '.doc-title{font-size:20pt;font-weight:bold;color:' + t.heading + ';margin:0 0 6pt 0;}' +
+        '.doc-sub{font-size:10pt;color:' + t.muted + ';margin-bottom:6pt;}' +
+        '.doc-meta{font-size:9.5pt;color:' + t.muted + ';margin-bottom:12pt;}' +
+        '.divider{border:none;border-top:1pt solid ' + t.cardBorder + ';margin:12pt 0;}' +
+        '.tag{background:' + t.accentSoft + ';color:' + t.accentStrong + ';border:1pt solid ' + t.accentBorder + ';padding:2pt 6pt;border-radius:4pt;margin-right:4pt;font-size:9pt;}' +
+        'h1{font-size:17pt;color:' + t.heading + ';}' +
+        'h2{font-size:14pt;color:' + t.heading + ';border-bottom:1px solid ' + t.cardBorder + ';padding-bottom:3pt;margin-top:16pt;}' +
+        'h3,h4{font-size:12pt;color:' + t.heading + ';margin-top:12pt;}' +
+        'p{margin:6pt 0;color:' + t.text + ';}' +
+        'a{color:' + t.accent + ';}' +
+        'strong{color:' + t.heading + ';}' +
+        'mark{background:' + t.markBg + ';color:' + t.text + ';}' +
+        'code{font-family:Consolas,monospace;background:' + t.codeBg + ';color:' + t.accentStrong + ';padding:1pt 3pt;}' +
+        'pre{font-family:Consolas,monospace;background:' + t.preBg + ';border:1px solid ' + t.preBorder + ';color:' + t.text + ';padding:8pt;font-size:9.5pt;white-space:pre-wrap;}' +
+        'table{border-collapse:collapse;width:100%;margin:10pt 0;font-size:10pt;}' +
+        'th,td{border:1px solid ' + t.border + ';padding:6pt 8pt;text-align:left;color:' + t.text + ';}' +
+        'th{background:' + t.tableHeadBg + ';color:' + t.accentStrong + ';font-weight:bold;}' +
+        'tr:nth-child(even) td{background:' + t.tableStripe + ';}' +
+        'blockquote{border-left:4px solid ' + t.border + ';background:' + t.quoteBg + ';color:' + t.muted + ';padding:8pt 12pt;margin:10pt 0;}' +
+        '.callout{border-left:4px solid ' + t.accent + ';background:' + t.accentSoft + ';padding:8pt 12pt;margin:10pt 0;}' +
+        '.callout-title{font-weight:bold;color:' + t.accentStrong + ';margin-bottom:4pt;}' +
+      '</style></head><body bgcolor="' + t.bg + '">' + built.html + '</body></html>';
+
+    var boundary = '----=_NextPart_MDReader_' + Date.now();
+    var mhtml = [
+      'MIME-Version: 1.0',
+      'Content-Type: multipart/related; boundary="' + boundary + '"',
+      '',
+      '--' + boundary,
+      'Content-Type: text/html; charset="utf-8"',
+      'Content-Transfer-Encoding: 8bit',
+      '',
+      htmlDoc,
+      ''
+    ];
+    built.images.forEach(function (img) {
+      mhtml.push(
+        '--' + boundary,
+        'Content-Type: image/png',
+        'Content-Transfer-Encoding: base64',
+        'Content-Location: ' + img.name,
+        '',
+        img.base64,
+        ''
+      );
+    });
+    mhtml.push('--' + boundary + '--', '');
+
+    var blob = new Blob([mhtml.join('\r\n')], { type: 'application/msword;charset=utf-8' });
+    await shareOrDownloadBlob(blob, baseName + '.doc', '已导出 Word 文档：' + baseName + '.doc');
+  }
+
+  function printPdf() {
+    if (currentSource === null) return;
+    if (window.self !== window.top) {
+      showToast('当前预览沙盒拦截了打印弹窗，请下载 index.html 后在浏览器中打开再使用「打印 / 矢量 PDF」', 5000);
+      return;
+    }
+    if (splitMode) showSingle();
+    setTimeout(function () { window.print(); }, 120);
+  }
+
+  async function exportPdf() {
+    if (currentSource === null) return;
+    var title = computeTitle(currentSource, currentFileName);
+    var baseName = (currentFileName || title || 'note').replace(/\.[^.]+$/, '');
+
+    if (typeof html2pdf !== 'undefined') {
+      try {
+        showToast('正在生成 PDF，请稍候…', 5000);
+        var t = getActiveExportTheme();
+        var built = await buildExportDocument(false);
+        var container = document.createElement('div');
+        container.style.cssText = 'width:700px;background:' + t.bg + ';color:' + t.text + ';padding:18px 20px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;';
+        container.innerHTML =
+          '<style>' +
+            '.doc-card{background:' + t.card + ';border:1px solid ' + t.cardBorder + ';border-radius:12px;box-shadow:none;padding:26px 28px;color:' + t.text + ';}' +
+            '.doc-filename{font-size:12px;color:' + t.muted + ';margin-bottom:8px;}' +
+            '.doc-title{font-size:24px;font-weight:800;color:' + t.heading + ';margin:0;}' +
+            '.doc-sub{margin-top:6px;color:' + t.muted + ';font-size:13.5px;}' +
+            '.doc-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px;color:' + t.muted + ';font-size:12.5px;}' +
+            '.tag{background:' + t.accentSoft + ';color:' + t.accentStrong + ';border:1px solid ' + t.accentBorder + ';padding:2px 9px;border-radius:999px;font-size:12px;margin-right:4px;}' +
+            '.divider{border:none;border-top:1px solid ' + t.cardBorder + ';margin:16px 0;}' +
+            '.content h1{font-size:21px;color:' + t.heading + ';}' +
+            '.content h2{font-size:17.5px;color:' + t.heading + ';border-bottom:1px solid ' + t.cardBorder + ';padding-bottom:4px;margin:18px 0 10px;}' +
+            '.content h3,.content h4{font-size:15px;color:' + t.heading + ';margin:14px 0 6px;}' +
+            '.content p{margin:8px 0;color:' + t.text + ';}' +
+            '.content a{color:' + t.accent + ';}' +
+            'strong{color:' + t.heading + ';}' +
+            'mark{background:' + t.markBg + ';color:' + t.text + ';padding:1px 3px;border-radius:3px;}' +
+            '.content code{background:' + t.codeBg + ';color:' + t.accentStrong + ';padding:1px 4px;border-radius:4px;font-size:12.5px;}' +
+            '.content pre{background:' + t.preBg + ';border:1px solid ' + t.preBorder + ';padding:12px;border-radius:8px;font-size:12px;white-space:pre-wrap;color:' + t.text + ';}' +
+            '.content pre code{background:transparent;color:' + t.text + ';padding:0;}' +
+            '.content table{border-collapse:collapse;width:100%;margin:12px 0;font-size:12.5px;}' +
+            '.content th,.content td{border:1px solid ' + t.border + ';padding:7px 10px;text-align:left;color:' + t.text + ';}' +
+            '.content th{background:' + t.tableHeadBg + ';color:' + t.accentStrong + ';font-weight:700;}' +
+            '.content tr:nth-child(even) td{background:' + t.tableStripe + ';}' +
+            '.content blockquote{border-left:4px solid ' + t.border + ';background:' + t.quoteBg + ';color:' + t.muted + ';padding:6px 14px;border-radius:0 8px 8px 0;margin:12px 0;}' +
+            '.callout{border-left:4px solid ' + t.accent + ';background:' + t.accentSoft + ';border-radius:8px;padding:10px 14px;margin:12px 0;}' +
+            '.callout-title{font-weight:700;color:' + t.accentStrong + ';margin-bottom:4px;}' +
+          '</style>' + built.html;
+
+        var hasExternalImg = false;
+        container.querySelectorAll('.content img').forEach(function (img) {
+          var src = img.getAttribute('src') || '';
+          if (/^https?:\/\//i.test(src)) hasExternalImg = true;
+        });
+
+        await html2pdf().set({
+          margin: [10, 10, 10, 10],
+          filename: baseName + '.pdf',
+          image: { type: 'jpeg', quality: 0.96 },
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: t.bg,
+            scrollX: 0,
+            scrollY: 0
+          },
+          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+          pagebreak: { mode: ['css', 'legacy'] }
+        }).from(container).save();
+
+        if (hasExternalImg) {
+          showToast('已导出 PDF；若外链图片被图床跨域拦截，请用浏览器打开后选「打印 / 矢量 PDF」', 5000);
+        } else {
+          showToast('已导出 PDF：' + baseName + '.pdf');
+        }
+        return;
+      } catch (err) {
+        console.warn('html2pdf failed, trying window.print:', err);
+      }
+    }
+
+    printPdf();
+  }
+
+  function exportMd() {
+    if (currentSource === null) return;
+    var name = currentFileName || 'note.md';
+    var blob = new Blob([currentSource], { type: 'text/markdown;charset=utf-8' });
+    shareOrDownloadBlob(blob, name, '已导出：' + name);
+  }
+
+  // ---- events ----
+  function closeMenu() {
+    moreMenu.hidden = true;
+    moreBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  function positionDropdown(menu, anchor) {
+    /* Keep dropdown panels inside the visual viewport on phones/WebViews. */
+    if (window.matchMedia && window.matchMedia('(max-width: 768px)').matches) {
+      menu.style.position = 'fixed';
+      menu.style.left = '12px';
+      menu.style.right = 'auto';
+      menu.style.top = '12px';
+      menu.style.width = 'min(280px, calc(100vw - 24px))';
+      menu.style.maxHeight = 'calc(100dvh - 24px)';
+      menu.style.overflowY = 'auto';
+      var anchorRect = anchor.getBoundingClientRect();
+      var menuRect = menu.getBoundingClientRect();
+      var viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      var viewportHeight = window.innerHeight;
+      var panelWidth = Math.min(menuRect.width, viewportWidth - 24);
+      var left = Math.max(12, Math.min(anchorRect.left, viewportWidth - panelWidth - 12));
+      var panelHeight = Math.min(menuRect.height, viewportHeight - 24);
+      var top = anchorRect.bottom + 8;
+      if (top + panelHeight > viewportHeight - 12) {
+        top = anchorRect.top - panelHeight - 8;
+      }
+      top = Math.max(12, Math.min(top, viewportHeight - panelHeight - 12));
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+      menu.style.width = panelWidth + 'px';
+    } else {
+      menu.style.position = '';
+      menu.style.left = '';
+      menu.style.right = '';
+      menu.style.top = '';
+      menu.style.width = '';
+      menu.style.maxHeight = '';
+      menu.style.overflowY = '';
+    }
+  }
+
+  moreBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = moreMenu.hidden;
+    moreMenu.hidden = !open;
+    moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) positionDropdown(moreMenu, moreBtn);
+  });
+
+  function closeThemeMenu() {
+    themeMenu.hidden = true;
+    paletteBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  paletteBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = themeMenu.hidden;
+    themeMenu.hidden = !open;
+    paletteBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) positionDropdown(themeMenu, paletteBtn);
+  });
+
+  themeMenu.addEventListener('click', function (e) {
+    var option = e.target.closest('[data-theme-value]');
+    if (!option) return;
+    var next = option.getAttribute('data-theme-value');
+    try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+    applyTheme(next);
+    closeThemeMenu();
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!moreMenu.hidden && !e.target.closest('#moreMenu, #moreBtn')) closeMenu();
+    if (!themeMenu.hidden && !e.target.closest('.theme-wrap')) closeThemeMenu();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeMenu();
+      closeThemeMenu();
+    }
+  });
+
+
+  window.addEventListener('resize', function () {
+    if (!themeMenu.hidden) positionDropdown(themeMenu, paletteBtn);
+    if (!moreMenu.hidden) positionDropdown(moreMenu, moreBtn);
+  });
+  window.addEventListener('orientationchange', function () {
+    if (!themeMenu.hidden) positionDropdown(themeMenu, paletteBtn);
+    if (!moreMenu.hidden) positionDropdown(moreMenu, moreBtn);
+  });
+
+  document.getElementById('homeBtn').addEventListener('click', goHome);
+  document.getElementById('menuHome').addEventListener('click', function () { closeMenu(); goHome(); });
+  document.getElementById('menuNew').addEventListener('click', function () { closeMenu(); createNewNote(); });
+  document.getElementById('menuWord').addEventListener('click', function () { closeMenu(); exportWord(); });
+  document.getElementById('menuPdf').addEventListener('click', function () { closeMenu(); exportPdf(); });
+  document.getElementById('menuPrint').addEventListener('click', function () { closeMenu(); printPdf(); });
+  document.getElementById('menuMd').addEventListener('click', function () { closeMenu(); exportMd(); });
+
+  document.getElementById('openBtn').addEventListener('click', openFile);
+  document.getElementById('emptyOpenBtn').addEventListener('click', openFile);
+  document.getElementById('emptyNewBtn').addEventListener('click', createNewNote);
+  document.getElementById('resumeBtn').addEventListener('click', function () {
+    try {
+      var raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      var draft = JSON.parse(raw);
+      if (draft && typeof draft.source === 'string') {
+        currentSource = draft.source;
+        currentFileName = draft.fileName || 'note.md';
+        fileHandle = null;
+        applyCurrent();
+      }
+    } catch (e) {}
+  });
+
+  splitBtn.addEventListener('click', toggleSplit);
+  saveBtn.addEventListener('click', save);
+  mobileSaveBtn.addEventListener('click', save);
+
+  themeBtn.addEventListener('click', function () {
+    var current = document.documentElement.getAttribute('data-theme') || 'light';
+    var next = current === 'dark' ? lastLightTheme : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme(next);
+  });
+
+  document.querySelectorAll('.mobile-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      var pane = tab.getAttribute('data-pane');
+      splitView.setAttribute('data-mobile-pane', pane);
+      document.querySelectorAll('.mobile-tab').forEach(function (t) {
+        t.classList.toggle('active', t === tab);
+      });
+      if (pane === 'preview' && currentSource !== null) {
+        renderInto(splitCard, currentSource, currentFileName);
+      }
+    });
+  });
+
+  var debounceTimer = null;
+  editor.addEventListener('input', function () {
+    currentSource = editor.value;
+    emptyState.hidden = true;
+    setDirty(true);
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(function () {
+      saveDraft();
+      if (splitMode) renderInto(splitCard, currentSource, currentFileName);
+      document.title = computeTitle(currentSource, currentFileName) + ' · MD 阅读器';
+    }, 400);
+  });
+
+  editor.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var start = editor.selectionStart;
+      var end = editor.selectionEnd;
+      editor.value = editor.value.substring(0, start) + '  ' + editor.value.substring(end);
+      editor.selectionStart = editor.selectionEnd = start + 2;
+      editor.dispatchEvent(new Event('input'));
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === 's' || e.key === 'S')) {
+      e.preventDefault();
+      if (currentSource !== null) save();
+    }
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (isDirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  var dragDepth = 0;
+  window.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    dragDepth++;
+    dropOverlay.classList.add('show');
+  });
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('dragleave', function (e) {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropOverlay.classList.remove('show');
+  });
+  window.addEventListener('drop', function (e) {
+    e.preventDefault();
+    dragDepth = 0;
+    dropOverlay.classList.remove('show');
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) {
+      readFileText(f).then(function (text) {
+        currentSource = text;
+        currentFileName = f.name;
+        fileHandle = null;
+        setDirty(false);
+        applyCurrent();
+      }, function (err) { showToast(err.message); });
+    }
+  });
+
+  document.addEventListener('click', function (e) {
+    var title = e.target.closest('.callout-title');
+    if (title) {
+      var c = title.parentElement;
+      if (c.classList.contains('is-foldable')) c.classList.toggle('is-collapsed');
+      return;
+    }
+    var unresolved = e.target.closest('a.internal-link.is-unresolved');
+    if (unresolved) {
+      e.preventDefault();
+      showToast('暂不支持跨文件跳转：' + unresolved.textContent);
+    }
+  });
+
+  updateExportMenuState();
+  refreshResumeBanner();
+})();
+</script>
+</body>
+</html>
